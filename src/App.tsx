@@ -11,6 +11,11 @@ import uidCodebook from '../data/design_uid_codebook.json'
 
 const REPO = 'https://github.com/PIC-Designer/PIC_library'
 const SYNC_WORKFLOW = 'https://github.com/PIC-Designer/PIC-studio/actions/workflows/deploy.yml'
+const LIBRARY_COMMIT = import.meta.env.VITE_PIC_LIBRARY_COMMIT || 'local'
+
+function versionedAsset(path: string) {
+  return `${import.meta.env.BASE_URL}${path}?v=${encodeURIComponent(LIBRARY_COMMIT)}`
+}
 
 function unique(values: string[]) {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b))
@@ -243,7 +248,7 @@ export default function App() {
   const [visibility, setVisibility] = useState({ filterKey: '', count: 36 })
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}catalog.json`)
+    fetch(versionedAsset('catalog.json'), { cache: 'no-store' })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)))
       .then(setCatalog)
       .catch((reason) => setError(String(reason)))
@@ -300,7 +305,7 @@ export default function App() {
           <p>Source</p>
           <a href={REPO} target="_blank" rel="noreferrer"><GitBranch size={18} /> PIC_library <ArrowUpRight size={14} /></a>
         </nav>
-        <div className="sync-card"><Sparkles size={18} /><div><strong>Library connected</strong><span>{catalog ? `${catalog.count} designs indexed` : 'Loading catalogue…'}</span><a href={SYNC_WORKFLOW} target="_blank" rel="noreferrer" title="Authorized members can run the catalogue sync workflow on GitHub"><RefreshCw size={13} /> Sync libraries</a></div></div>
+        <div className="sync-card"><Sparkles size={18} /><div><strong>Library connected</strong><span>{catalog ? `${catalog.count} designs indexed · ${LIBRARY_COMMIT.slice(0, 8)}` : 'Loading catalogue…'}</span><a href={SYNC_WORKFLOW} target="_blank" rel="noreferrer" title="Authorized members can run the catalogue sync workflow on GitHub"><RefreshCw size={13} /> Sync libraries</a></div></div>
       </aside>
 
       <main>

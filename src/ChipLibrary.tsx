@@ -27,6 +27,7 @@ type ChipRecord = {
 
 const REPO = 'https://github.com/PIC-Designer/PIC_library'
 const UID_LENGTH = 13
+const LIBRARY_COMMIT = import.meta.env.VITE_PIC_LIBRARY_COMMIT || 'local'
 
 function normaliseValue(value: string) {
   const elements = value.split(',')
@@ -83,7 +84,7 @@ export function ChipLibrary() {
   const [query, setQuery] = useState('')
   const [generating, setGenerating] = useState(false)
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}chip_catalog.json`)
+    fetch(`${import.meta.env.BASE_URL}chip_catalog.json?v=${encodeURIComponent(LIBRARY_COMMIT)}`, { cache: 'no-store' })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)))
       .then((catalog) => setImportedRecords(catalog.designs ?? []))
       .catch(() => setImportedRecords([]))

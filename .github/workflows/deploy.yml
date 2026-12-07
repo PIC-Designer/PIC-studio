@@ -39,6 +39,16 @@ jobs:
           path: .reference-library
           fetch-depth: 1
 
+      - name: Capture PIC library version
+        if: ${{ env.PIC_LIBRARY_TOKEN != '' }}
+        shell: bash
+        run: |
+          library_sha="$(git -C .reference-library rev-parse HEAD)"
+          echo "VITE_PIC_LIBRARY_COMMIT=${library_sha}" >> "${GITHUB_ENV}"
+          printf '{\n  "libraryCommit": "%s",\n  "generatedAt": "%s"\n}\n' \
+            "${library_sha}" "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
+            > public/build-version.json
+
       - name: Build design catalogue
         if: ${{ env.PIC_LIBRARY_TOKEN != '' }}
         run: python scripts/build_catalog.py --source .reference-library/pdk --output public/catalog.json --uid-codebook data/design_uid_codebook.json
